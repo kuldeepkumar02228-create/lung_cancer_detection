@@ -2,42 +2,51 @@ import streamlit as st
 import pickle
 import numpy as np
 
-# 1. Load your saved model
-# Make sure "lung_cancer_model.pkl" is in the same folder as this notebook!
+# Load the model
 with open("lung_cancer_model.pkl", "rb") as file:
     model = pickle.load(file)
 
-# 2. Design the Web Page
-st.set_page_config(page_title="Lung Cancer Detector", page_icon="🫁")
-st.title("Lung Cancer Prediction System")
-st.markdown("---")
+st.title("🫁 Lung Cancer Prediction System")
+st.write("Enter the patient details based on the 15 required clinical attributes.")
 
-st.info("Please enter the patient's clinical details below.")
-
-# 3. Create the Input Form (Match these to your dataset columns)
-col1, col2 = st.columns(2)
+# Creating 3 columns for a better layout
+col1, col2, col3 = st.columns(3)
 
 with col1:
-    age = st.number_input("Age", 1, 100, 25)
-    gender = st.selectbox("Gender", [1, 2], format_func=lambda x: "Male" if x==1 else "Female")
-    smoking = st.selectbox("Smoking", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    gender = st.selectbox("GENDER", [1, 2], format_func=lambda x: "Male" if x==1 else "Female")
+    age = st.number_input("AGE", 1, 100, 25)
+    smoking = st.selectbox("SMOKING", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    yellow_fingers = st.selectbox("YELLOW_FINGERS", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    anxiety = st.selectbox("ANXIETY", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
 
 with col2:
-    yellow_fingers = st.selectbox("Yellow Fingers", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
-    anxiety = st.selectbox("Anxiety", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    peer_pressure = st.selectbox("PEER_PRESSURE", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    chronic_disease = st.selectbox("CHRONIC DISEASE", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    fatigue = st.selectbox("FATIGUE", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    allergy = st.selectbox("ALLERGY", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    wheezing = st.selectbox("WHEEZING", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
 
-# 4. The Prediction Button
+with col3:
+    alcohol = st.selectbox("ALCOHOL CONSUMING", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    coughing = st.selectbox("COUGHING", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    short_breath = st.selectbox("SHORTNESS OF BREATH", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    swallowing = st.selectbox("SWALLOWING DIFFICULTY", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+    chest_pain = st.selectbox("CHEST PAIN", [1, 2], format_func=lambda x: "Yes" if x==2 else "No")
+
+# Prediction logic
 if st.button("Generate Prediction"):
-    # Convert inputs into the array format your model expects
-    # NOTE: You must include ALL features here in the exact order you trained them!
-    features = np.array([[age, gender, smoking, yellow_fingers, anxiety]]) 
-
-    prediction = model.predict(features)
-
+    # The order below matches your list EXACTLY
+    input_data = np.array([[
+        gender, age, smoking, yellow_fingers, anxiety, 
+        peer_pressure, chronic_disease, fatigue, allergy, 
+        wheezing, alcohol, coughing, short_breath, 
+        swallowing, chest_pain
+    ]])
+    
+    prediction = model.predict(input_data)
+    
     st.markdown("---")
     if prediction[0] == 1:
         st.error("### Result: High Risk of Lung Cancer")
-        st.warning("Recommendation: Immediate consultation with an Oncologist.")
     else:
-        st.success("### Result: Low Risk")
-        st.write("The model suggests the patient is currently in a low-risk category.")
+        st.success("### Result: Low Risk / Negative")
